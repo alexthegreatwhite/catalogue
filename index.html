@@ -95,7 +95,9 @@ main{padding:12px 12px 96px;max-width:1080px;margin:0 auto}
 .cd .pd{font-weight:800;font-size:13.5px;color:#1850b8;background:#e8f0fe;border:1.5px solid #b8d0fa;border-radius:8px;padding:1px 8px;font-variant-numeric:tabular-nums}
 .cd .pa{font-weight:800;font-size:13.5px;color:#8a5300;background:#fff5e3;border:1.5px solid #f2d59b;border-radius:8px;padding:1px 8px;font-variant-numeric:tabular-nums}
 .cd .mg{font-weight:800;font-size:12.5px;color:var(--rd);background:#fff0f2;border:1.5px solid #f6c9d0;border-radius:8px;padding:1px 7px;font-variant-numeric:tabular-nums}
-.cd .pk{font-size:11.5px;font-weight:700;color:var(--t2);font-variant-numeric:tabular-nums}
+.cd .prpair{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:4px}
+.cd .pk{font-size:11.5px;font-weight:700;color:#0b7a44;font-variant-numeric:tabular-nums}
+.cd .pkd{font-size:11.5px;font-weight:700;color:#1850b8;font-variant-numeric:tabular-nums}
 .admbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#fff5f6;border:1.5px solid #f6c9d0;border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:13.5px;font-weight:700;color:#8f1529}
 .admbar[hidden]{display:none}
 .admacts{display:flex;gap:6px;flex-wrap:wrap}
@@ -156,7 +158,10 @@ label textarea:focus{border-color:var(--br);background:#fff}
 .bigref{font-family:ui-monospace,monospace;font-size:17px;font-weight:800;color:var(--rd);background:#fff0f2;border:1.5px solid #f6c9d0;border-radius:8px;padding:3px 10px;display:inline-block;letter-spacing:.03em}
 .bigrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .bigpx{font-size:17px;font-weight:800;color:#0b7a44;background:#e7f7ee;border:1.5px solid #bfe6d0;border-radius:8px;padding:3px 10px;display:inline-block;font-variant-numeric:tabular-nums}
-.bigpk{font-size:13px;font-weight:700;color:var(--t2);font-variant-numeric:tabular-nums}
+.bigpd{font-size:15.5px;font-weight:800;color:#1850b8;background:#e8f0fe;border:1.5px solid #b8d0fa;border-radius:8px;padding:3px 10px;display:inline-block;font-variant-numeric:tabular-nums}
+.bigpk{font-size:13px;font-weight:700;color:#0b7a44;font-variant-numeric:tabular-nums}
+.bigpkd{font-size:13px;font-weight:700;color:#1850b8;font-variant-numeric:tabular-nums}
+.dcell b.dcell-px{color:#0b7a44;font-weight:800}
 .dcell b.dcell-pd{color:#1850b8;font-weight:800}
 .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .dcell{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;min-width:0}
@@ -1147,6 +1152,7 @@ function buildAll() {
       pr: (x.pr != null && String(x.pr).trim()) ? String(x.pr).trim() : ((bm && bm.pr) || ''),
       pd: (x.pd != null && String(x.pd).trim()) ? String(x.pd).trim() : ((bm && bm.pd) || ''),
       pk: (x.pk != null && String(x.pk).trim()) ? String(x.pk).trim() : ((bm && bm.pk) || ''),
+      pkd: (x.pkd != null && String(x.pkd).trim()) ? String(x.pkd).trim() : ((bm && bm.pkd) || ''),
       pu: (x.pu != null && String(x.pu).trim()) ? String(x.pu).trim() : ((bm && bm.pu) || ''),
       cat: x.g == null ? ((bm && bm.g) || '') : x.g,
       sub: x.sg == null ? ((bm && bm.sg) || '') : x.sg,
@@ -2154,23 +2160,25 @@ function fmtPct(m) {
 }
 function sigOf(p) {
   var adm = (adminMode && ADMIN_MAP) ? ADMIN_MAP[p.ref] : null;
-  return [p.nom, p.marque, p.pays, p.cond, p.img, p.desc || '', p.ean || '', p.pr || '', p.pd || '', p.pk || '', p.pu || '', p.cat || '', p.sub || '', adminMode ? 'A' : '', adm ? (adm.pa + '|' + adm.pv + '|' + adm.mg) : ''].join('|');
+  return [p.nom, p.marque, p.pays, p.cond, p.img, p.desc || '', p.ean || '', p.pr || '', p.pd || '', p.pk || '', p.pkd || '', p.pu || '', p.cat || '', p.sub || '', adminMode ? 'A' : '', adm ? (adm.pa + '|' + adm.pv + '|' + adm.mg) : ''].join('|');
 }
 function cardInner(p) {
-  var px = fmtPrix(p.pr, p.pu), pd = fmtPd(p.pd, p.pr, p.cond, p.pu), pk = fmtPk(p.pk);
+  var px = fmtPrix(p.pr, p.pu), pd = fmtPd(p.pd, p.pr, p.cond, p.pu), pk = fmtPk(p.pk), pkd = fmtPk(p.pkd);
   var adm = (adminMode && ADMIN_MAP) ? ADMIN_MAP[p.ref] : null;
   var priceHtml;
   if (adm) {
     var paStr = fmtPrix(adm.pa, p.pu), pvStr = px || fmtPrix(adm.pv, p.pu), mgStr = fmtPct(adm.mg);
     priceHtml = '<div class="prrow">' +
       (paStr ? '<span class="pa">PA : ' + esc(paStr) + ' HT</span>' : '') +
-      (pvStr ? '<span class="px">PV : ' + esc(pvStr) + '</span>' : '') +
-      (pd ? '<span class="pd">' + esc(pd) + '</span>' : '') +
+      (pvStr || pk ? '<span class="prpair">' + (pvStr ? '<span class="px">PV : ' + esc(pvStr) + '</span>' : '') + (pk ? '<span class="pk">' + esc(pk) + '</span>' : '') + '</span>' : '') +
+      (pd || pkd ? '<span class="prpair">' + (pd ? '<span class="pd">' + esc(pd) + '</span>' : '') + (pkd ? '<span class="pkd">' + esc(pkd) + '</span>' : '') + '</span>' : '') +
       (mgStr ? '<span class="mg">' + esc(mgStr) + '</span>' : '') +
-      (pk ? '<span class="pk">' + esc(pk) + '</span>' : '') +
       '</div>';
   } else {
-    priceHtml = (px || pd || pk ? '<div class="prrow">' + (px ? '<span class="px">' + esc(px) + '</span>' : '') + (pd ? '<span class="pd">' + esc(pd) + '</span>' : '') + (pk ? '<span class="pk">' + esc(pk) + '</span>' : '') + '</div>' : '');
+    priceHtml = (px || pd || pk || pkd ? '<div class="prrow">' +
+      (px || pk ? '<span class="prpair">' + (px ? '<span class="px">' + esc(px) + '</span>' : '') + (pk ? '<span class="pk">' + esc(pk) + '</span>' : '') + '</span>' : '') +
+      (pd || pkd ? '<span class="prpair">' + (pd ? '<span class="pd">' + esc(pd) + '</span>' : '') + (pkd ? '<span class="pkd">' + esc(pkd) + '</span>' : '') + '</span>' : '') +
+      '</div>' : '');
   }
   return '<div class="im"><img src="' + esc(p.img) + '" alt="" loading="lazy" decoding="async" onerror="phFallback(this)"></div>' +
     '<div class="bd">' + (isNonClasse(p) ? '<div><span class="ctag g-non-classes">Non classés</span></div>' : '<div><span class="ctag g-' + esc(p.cat) + '">' + esc(CATLABEL[p.cat] || p.cat) + '</span>' + (p.sub ? ' <span class="stag">' + esc(SUBLABEL[p.sub] || p.sub) + '</span>' : '') + '</div>') + '<div class="nm">' + esc(p.nom) + '</div>' + (p.desc ? '<div class="ds">' + esc(p.desc) + '</div>' : '') + '<div class="mk">' + esc(p.marque || '—') + (p.pays ? ' · ' + esc(p.pays) : '') + '</div>' +
@@ -2580,7 +2588,7 @@ function caisseOf(code) {
 
 /* ---------------- fiche product (structurée) ---------------- */
 function openDetail(p) {
-  var px = fmtPrix(p.pr, p.pu), pd = fmtPd(p.pd, p.pr, p.cond, p.pu), pk = fmtPk(p.pk);
+  var px = fmtPrix(p.pr, p.pu), pd = fmtPd(p.pd, p.pr, p.cond, p.pu), pk = fmtPk(p.pk), pkd = fmtPk(p.pkd);
   var adm = (adminMode && ADMIN_MAP) ? ADMIN_MAP[p.ref] : null;
   var paStr = adm ? fmtPrix(adm.pa, p.pu) : '', pvStr = adm ? (px || fmtPrix(adm.pv, p.pu)) : px, mgStr = adm ? fmtPct(adm.mg) : '';
   $('#sheetbody').innerHTML =
@@ -2591,15 +2599,18 @@ function openDetail(p) {
         '<span class="bigref">' + esc(p.ref) + '</span>' +
         (adm && paStr ? '<span class="bigpa">PA : ' + esc(paStr) + ' HT</span>' : '') +
         (pvStr ? '<span class="bigpx">' + (adm ? 'PV : ' : '') + esc(pvStr) + '</span>' : '') +
-        (adm && mgStr ? '<span class="bigmg">' + esc(mgStr) + '</span>' : '') +
         (pk ? '<span class="bigpk">' + esc(pk) + '</span>' : '') +
+        (pd ? '<span class="bigpd">' + esc(pd) + '</span>' : '') +
+        (pkd ? '<span class="bigpkd">' + esc(pkd) + '</span>' : '') +
+        (adm && mgStr ? '<span class="bigmg">' + esc(mgStr) + '</span>' : '') +
       '</div>' +
       '<div class="dgrid">' +
         (adm ? '<div class="dcell"><span>Prix d’achat (HT)</span><b>' + esc(paStr ? paStr + ' HT' : 'Non renseigné') + '</b></div>' : '') +
         (adm ? '<div class="dcell"><span>Marge sur achat</span><b>' + esc(mgStr || '—') + '</b></div>' : '') +
-        '<div class="dcell"><span>Prix Mag 93</span><b>' + esc(pvStr || 'Non renseigné') + '</b></div>' +
+        '<div class="dcell"><span>Prix Carton (Mag 93)</span><b class="dcell-px">' + esc(pvStr || 'Non renseigné') + '</b></div>' +
         '<div class="dcell"><span>Prix Détail</span><b class="dcell-pd">' + esc(pd ? pd.replace(/^Détail\s*:\s*/i, '') : 'Non renseigné') + '</b></div>' +
-        '<div class="dcell wide"><span>Prix au kg / L</span><b>' + esc(pk || 'Non renseigné') + '</b></div>' +
+        '<div class="dcell"><span>Carton €/kg · L</span><b class="dcell-px">' + esc(pk || 'Non renseigné') + '</b></div>' +
+        '<div class="dcell"><span>Détail €/kg · L</span><b class="dcell-pd">' + esc(pkd || 'Non renseigné') + '</b></div>' +
         '<div class="dcell"><span>Marque</span><b>' + esc(p.marque || 'Non renseignée') + '</b></div>' +
         '<div class="dcell"><span>Pays d’origine</span><b>' + esc(p.pays || 'Non renseigné') + '</b></div>' +
         '<div class="dcell wide"><span>Catégorie</span><b>' + esc(isNonClasse(p) ? 'Non classés' : CATLABEL[p.cat] + (p.sub ? ' — ' + (SUBLABEL[p.sub] || p.sub) : '')) + '</b></div>' +
